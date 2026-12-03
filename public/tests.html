@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тесты Ladvio · Health</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme.js"></script>
+  <script src="/tests.js" type="module"></script>
+</head>
+<body>
+  <main class="page check-page">
+    <nav><a class="health-tests-link" href="/">← Health</a></nav>
+    <header class="check-heading">
+      <h1>Тесты Ladvio</h1>
+      <span class="stream-state" id="check-stream" role="status">Подключаемся</span>
+    </header>
+    <p class="notice" id="check-empty" role="status">Загружаем прогоны…</p>
+    <a class="health-tests-link" href="/tests" id="check-latest-link" hidden>Открыть последние прогоны</a>
+    <section id="check-run" hidden aria-label="Прогон тестов">
+      <div class="check-card check-summary">
+        <div class="check-toolbar">
+          <label for="check-history">Прогон</label>
+          <select id="check-history"></select>
+          <span id="check-status" class="check-status"></span>
+        </div>
+        <dl class="check-metrics">
+          <div><dt>Пройдено тестов</dt><dd id="check-pass">—</dd></div>
+          <div><dt>Ошибки</dt><dd id="check-fail">—</dd></div>
+          <div><dt>Пропущено</dt><dd id="check-skip">—</dd></div>
+          <div><dt>Время</dt><dd id="check-elapsed">—</dd></div>
+        </dl>
+        <label id="check-steps" for="check-progress">Этапы</label>
+        <progress id="check-progress" max="1" value="0"></progress>
+      </div>
+      <div class="check-columns">
+        <section class="check-card">
+          <h2>Этапы</h2>
+          <ol id="check-stages" class="check-list"></ol>
+        </section>
+        <section class="check-card">
+          <div class="check-heading check-detail-heading"><h2>Тесты</h2><span id="check-results" class="check-muted"></span></div>
+          <div class="check-toolbar">
+            <input id="check-search" type="search" placeholder="Найти тест" aria-label="Найти тест">
+            <select id="check-filter" aria-label="Результат теста">
+              <option value="">Все результаты</option>
+              <option value="running">В работе</option>
+              <option value="failed">Ошибки</option>
+              <option value="passed">Пройдено</option>
+              <option value="skipped">Пропущено</option>
+              <option value="interrupted">Прервано</option>
+            </select>
+          </div>
+          <p id="check-detail-state" class="check-muted" role="status"></p>
+          <ul id="check-tests" class="check-list"></ul>
+          <button type="button" class="refresh-button check-more" id="check-more" hidden>Показать ещё</button>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

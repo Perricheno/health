@@ -2,6 +2,7 @@ import { MonitorEngine } from './engine.js';
 import { AdminApi } from './admin.js';
 import { RANGES } from './monitor.js';
 import { DeploymentStore } from './deployments.js';
+import { CheckRuns } from './check-runs.js';
 
 // Chunk JSON to stay below Durable Object KV's per-value limit with many services.
 export class ChunkStorage {
@@ -27,10 +28,18 @@ export class ChunkStorage {
       for (let i = count; i < previous; i++) await txn.delete(`${key}:${i}`);
     });
   }
+  async delete(key) {
+    await this.storage.transaction(async txn => {
+      const length = await txn.get(`${key}:length`) || 0;
+      for (let i = 0; i < length; i++) await txn.delete(`${key}:${i}`);
+      await txn.delete(`${key}:length`);
+    });
+  }
 }
 
-export async function monitorRequest(request, engine, admin, deployments) {
+export async function monitorRequest(request, engine, admin, deployments, checks) {
   const url = new URL(request.url);
+  if (checks && (url.pathname === '/api/test-runs' || url.pathname.startsWith('/api/test-runs/'))) return checks.handle(request);
   if (url.pathname.startsWith('/api/admin/')) return admin.handle(request);
   if (url.pathname === '/api/deployments/ingest' && deployments) return deployments.ingest(request);
   if (url.pathname === '/api/deployments/penall-approval' && deployments) return deployments.readPenallApproval(request);
@@ -54,8 +63,9 @@ export class MonitorCoordinator {
     const storage = new ChunkStorage(ctx.storage);
     this.engine = new MonitorEngine(storage, env);
     this.deployments = new DeploymentStore(storage, env);
+    this.checks = new CheckRuns(storage, env);
     this.admin = new AdminApi(storage, this.engine, env, this.deployments);
-    this.ready = ctx.blockConcurrencyWhile(() => Promise.all([this.engine.init(), this.deployments.init()]));
+    this.ready = ctx.blockConcurrencyWhile(() => Promise.all([this.engine.init(), this.deployments.init(), this.checks.init()]));
     this.running = false;
   }
   async wake() {
@@ -67,7 +77,7 @@ export class MonitorCoordinator {
     await this.ready;
     await this.wake();
     if (new URL(request.url).pathname === '/internal/wake') return new Response('OK');
-    const response = await monitorRequest(request, this.engine, this.admin, this.deployments);
+    const response = await monitorRequest(request, this.engine, this.admin, this.deployments, this.checks);
     if (request.method === 'PUT' && response.ok && !this.running) await this.ctx.storage.setAlarm(Date.now() + 10);
     return response;
   }

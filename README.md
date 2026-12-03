@@ -129,6 +129,18 @@ npm run test:browser        # адаптивность, темы, касания
 
 Project name: `health`. Root directory: `/`. Build command: **оставить пустым**. Deploy command: `npx wrangler deploy`. Preview command: можно оставить стандартным. Перед первым деплоем создайте R2 bucket `perricheno-health-history`. Шрифт и собранный модуль Morphicons уже включены в `public/`, отдельная сборка интерфейса не нужна. Для обновления Morphicons после изменения зависимости выполните `npm run vendor` и сохраните обновлённые файлы `public/vendor/`.
 
+### Тесты Ladvio
+
+`/tests` показывает текущий прогон `./check` и 12 последних прогонов. Health
+сохраняет этапы, имена тестов, статусы и длительность. Логи и артефакты остаются
+в локальном отчёте Ladvio.
+
+Для приёма прогресса задайте отдельный секрет Worker `LADVIO_CHECKS_TOKEN`.
+На доверенной машине запуска настройте тот же секрет по инструкции
+`docs/TESTING.md` из Ladvio App. Данные прогонов хранятся в существующем
+Durable Object. Защищённая запись доступна через
+`POST /api/test-runs/ingest`, публичная страница читает обновления через SSE.
+
 [Inter](https://rsms.me/inter/) — SIL OFL, лицензия в `public/fonts/LICENSE.txt`. [Morphicons](https://github.com/guillermolg00/morphicons) — MIT, лицензия в `public/vendor/morphicons.LICENSE.txt`.
 
 ## Admin: вход по четырём цифрам
